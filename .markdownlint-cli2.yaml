@@ -1,0 +1,14 @@
+# The repositories that install a skill lint the copy with their own rules.
+# These are the strictest of them, so a skill that passes here passes there.
+config:
+  # Prose wraps at 80. Long lines are fine in tables and code.
+  MD013:
+    tables: false
+    code_blocks: false
+  MD060:
+    style: compact
+  MD046:
+    style: fenced
+
+globs:
+  - "skills/**/*.md"
