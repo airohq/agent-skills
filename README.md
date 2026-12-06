@@ -33,5 +33,6 @@ Commit the result.
 
 Change it here, never in an installed copy: the next update overwrites local
 edits. Open a pull request with what you learned and in which repository.
-Keep a skill free of rules that hold in one repository only; those belong in
-that repository's `AGENTS.md`.
+Keep a skill free of rules that hold in one repository only. Documentation
+rules of one repository belong in its `docs/AGENTS.md`, which the
+documentation-writer skill tells the agent to read.
