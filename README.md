@@ -11,8 +11,7 @@ agent that reads `SKILL.md`.
 
 ## Install a skill in a repository
 
-The repository is private, so you need read access. Name the skill and its
-version in the repository's `apm.yml`:
+Name the skill and its version in the repository's `apm.yml`:
 
 ```yaml
 targets:
@@ -37,7 +36,8 @@ Copy the rest of the setup from a repository that has it, such as
 [connection-operator](https://github.com/airohq/connection-operator):
 
 - The `apm` entry in `.github/dependabot.yml`.
-- `.github/workflows/skills.yml`, with its deploy key and secrets.
+- `.github/workflows/skills.yml`. It needs a write deploy key on the
+  repository, stored as the Dependabot secret `SKILLS_PUSH_KEY`.
 - The `apm-lock` hook in `.pre-commit-config.yaml`, and the script it runs,
   `.github/scripts/check-skills.py`.
 
