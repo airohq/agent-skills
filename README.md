@@ -38,7 +38,8 @@ Copy the rest of the setup from a repository that has it, such as
 
 - The `apm` entry in `.github/dependabot.yml`.
 - `.github/workflows/skills.yml`, with its deploy key and secrets.
-- The `apm-lock` hook in `.pre-commit-config.yaml`.
+- The `apm-lock` hook in `.pre-commit-config.yaml`, and the script it runs,
+  `.github/scripts/check-skills.py`.
 
 ## Update
 
