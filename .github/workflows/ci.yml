@@ -1,4 +1,5 @@
-# Lints the skills with the rules of the repositories that install them.
+# Lints the skills with the rules of the repositories that install them,
+# and releases them from main.
 name: CI
 
 on:
@@ -15,3 +16,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: npx --yes markdownlint-cli2@0.23.1
+
+  # Every merge to main that changes a skill is a release: it gets the next
+  # patch version as a tag, and Dependabot proposes it to the repositories
+  # that install the skills. For a new minor or major version, push that tag
+  # by hand; the next tag here continues from it.
+  release:
+    if: github.event_name == 'push'
+    needs: markdownlint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the last release tag sets the version
+      - name: Tag the next patch version
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)
+          if [ "$last" != v0.0.0 ] && git diff --quiet "$last" HEAD -- skills; then
+            echo "No skill changed since $last."
+            exit 0
+          fi
+          IFS=. read -r major minor patch <<< "${last#v}"
+          next="v$major.$minor.$((patch + 1))"
+          git tag "$next"
+          git push origin "$next"
+          echo "Released $next." >> "$GITHUB_STEP_SUMMARY"

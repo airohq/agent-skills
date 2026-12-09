@@ -45,20 +45,16 @@ Copy the rest of the setup from a repository that has it, such as
 
 Updates are automatic:
 
-1. A version tag here, such as `v0.3.0`, is a release.
+1. Every merge to `main` that changes a skill is a release. CI tags it with
+   the next patch version, such as `v0.2.2`.
 2. Dependabot opens a pull request in each repository that changes `apm.yml`
    and `apm.lock.yaml`.
 3. The repository's Skills workflow installs the new version and pushes it to
    that pull request.
 
-## Release
-
-Tag the commit on `main` and push the tag:
-
-```sh
-git tag v0.3.0
-git push origin v0.3.0
-```
+For a new minor or major version, push the tag by hand, such as
+`git tag v0.3.0 && git push origin v0.3.0`. The next automatic tag continues
+from it.
 
 ## Change a skill
 
