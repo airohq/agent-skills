@@ -2,8 +2,8 @@
 
 Skills shared by the airohq repositories, in the
 [Agent Skills](https://agentskills.io) format. Each repository installs a copy
-with the [`skills`](https://github.com/vercel-labs/skills) CLI, so the skills
-work in any coding agent that reads `SKILL.md`.
+with [APM](https://github.com/microsoft/apm), so the skills work in any coding
+agent that reads `SKILL.md`.
 
 | Skill | Use |
 | --- | --- |
@@ -11,28 +11,58 @@ work in any coding agent that reads `SKILL.md`.
 
 ## Install a skill in a repository
 
-The repository is private. The CLI uses your Git credentials, so you need
-read access.
+The repository is private, so you need read access. Name the skill and its
+version in the repository's `apm.yml`:
 
-```sh
-npx skills add airohq/agent-skills --skill documentation-writer --agent claude-code --agent codex --yes
+```yaml
+targets:
+  - agent-skills
+dependencies:
+  apm:
+    - airohq/agent-skills/skills/documentation-writer#v0.2.0
 ```
 
-Commit what it writes: `.agents/skills/`, the `.claude/skills/` link, and
-`skills-lock.json`, which records where each skill came from.
+Then install it. Use the APM version Dependabot runs, because newer versions
+write a lock format that Dependabot cannot read:
+
+```sh
+uvx --from apm-cli==0.34.0 apm install
+```
+
+Commit `apm.yml`, `apm.lock.yaml` and `.agents/skills/`. For Claude Code, also
+commit a link at `.claude/skills/<skill>` that points to
+`../../.agents/skills/<skill>`.
+
+Copy the rest of the setup from a repository that has it, such as
+[connection-operator](https://github.com/airohq/connection-operator):
+
+- The `apm` entry in `.github/dependabot.yml`.
+- `.github/workflows/skills.yml`, with its deploy key and secrets.
+- The `apm-lock` hook in `.pre-commit-config.yaml`.
 
 ## Update
 
-```sh
-npx skills update --project --yes
-```
+Updates are automatic:
 
-Commit the result.
+1. A version tag here, such as `v0.3.0`, is a release.
+2. Dependabot opens a pull request in each repository that changes `apm.yml`
+   and `apm.lock.yaml`.
+3. The repository's Skills workflow installs the new version and pushes it to
+   that pull request.
+
+## Release
+
+Tag the commit on `main` and push the tag:
+
+```sh
+git tag v0.3.0
+git push origin v0.3.0
+```
 
 ## Change a skill
 
 Change it here, never in an installed copy: the next update overwrites local
-edits. Open a pull request with what you learned and in which repository.
+edits, and the repository's `apm-lock` hook fails. Open a pull request with what you learned and in which repository.
 Keep a skill free of rules that hold in one repository only. Documentation
 rules of one repository belong in its `docs/AGENTS.md`, which the
 documentation-writer skill tells the agent to read.
